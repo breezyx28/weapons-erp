@@ -26,12 +26,12 @@ php artisan serve      # terminal 2
 
 ## التصميم
 
-- **shadcn-vue** preset: `nova` + `--rtl`
-- **الوضع الداكن فقط** (`html.dark`) — توكنات `cssVarsV4` الرسمية (neutral) من shadcn-vue
-- **اللون الأساسي أخضر** — `--primary` و `--sidebar-primary` مخصّصان للعلامة التجارية
+- **نظام التصميم (Markdown فقط):** [`design-system/README.md`](./design-system/README.md)
+- **shadcn-vue:** style `reka-nova` + RTL — انظر [`design-system/SHADCN_VUE.md`](./design-system/SHADCN_VUE.md)
+- **الوضع الداكن** افتراضياً (`html.dark`)
+- **اللون الأساسي أخضر** — `--primary` / `--sidebar-primary`
 - خط **Cairo** للعربية
-- Sidebar على اليمين (نمط sidebar-14)
-- Blocks: dashboard-01, login-01, signup-01 (من vue-repo مرجع)
+- Sidebar على اليمين (`variant=inset`)
 
 ## CLI
 
