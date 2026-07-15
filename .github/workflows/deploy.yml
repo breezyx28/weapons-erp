@@ -23,6 +23,21 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Require encrypted env artifact
+        run: |
+          if [ ! -f .env.enc ]; then
+            echo "ERROR: .env.enc is missing from the repository."
+            echo "Encrypt your production .env locally:"
+            echo "  export ENV_ENCRYPTION_KEY='...'"
+            echo "  bash deploy/encrypt-env.sh"
+            echo "Then commit .env.enc and add ENV_ENCRYPTION_KEY as a GitHub Actions secret."
+            exit 1
+          fi
+          if [ -z "${{ secrets.ENV_ENCRYPTION_KEY }}" ]; then
+            echo "ERROR: GitHub secret ENV_ENCRYPTION_KEY is not set."
+            exit 1
+          fi
+
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
@@ -57,7 +72,9 @@ jobs:
             --exclude '.git/' \
             --exclude '.github/' \
             --exclude '.env' \
-            --exclude '.env.*' \
+            --exclude '.env.backup' \
+            --exclude '.env.production' \
+            --exclude '.env.local' \
             --exclude 'node_modules/' \
             --exclude 'tests/' \
             --exclude 'storage/' \
@@ -65,25 +82,32 @@ jobs:
             -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes" \
             ./ "${{ env.DEPLOY_USER }}@${{ env.DEPLOY_HOST }}:${{ env.DEPLOY_PATH }}/"
 
-      - name: Run post-deploy commands
+      - name: Decrypt env and run post-deploy commands
         uses: appleboy/ssh-action@v1.2.0
+        env:
+          ENV_ENCRYPTION_KEY: ${{ secrets.ENV_ENCRYPTION_KEY }}
         with:
           host: ${{ env.DEPLOY_HOST }}
           username: ${{ env.DEPLOY_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
+          envs: ENV_ENCRYPTION_KEY
           script: |
             set -e
             cd "${{ env.DEPLOY_PATH }}"
 
-            # Keep server-side storage and cache directories intact.
             mkdir -p storage/framework/{cache/data,sessions,views} storage/logs bootstrap/cache
             chown -R www-data:www-data storage bootstrap/cache
             chmod -R ug+rwx storage bootstrap/cache
 
-            if [ ! -f .env ]; then
-              echo "ERROR: .env is missing on the server. Create it before deploying."
+            if [ ! -f .env.enc ]; then
+              echo "ERROR: .env.enc was not synced to the server."
               exit 1
             fi
+
+            chmod +x deploy/decrypt-env.sh
+            bash deploy/decrypt-env.sh .env.enc .env
+            chown www-data:www-data .env
+            chmod 640 .env
 
             composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-progress
             php artisan migrate --force

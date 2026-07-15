@@ -3,6 +3,10 @@
 .env
 .env.backup
 .env.production
+.env.local
+!.env.enc
+!.env.example
+/deploy/.env.encryption-key
 .phpactor.json
 .phpunit.result.cache
 /.codex
