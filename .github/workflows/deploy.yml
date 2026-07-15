@@ -109,15 +109,45 @@ jobs:
             chown www-data:www-data .env
             chmod 640 .env
 
+            # Ensure APP_KEY exists (empty key => HTTP 500).
+            if ! grep -q '^APP_KEY=base64:' .env; then
+              php artisan key:generate --force
+            fi
+
+            # SQLite: create DB file if used in production env.
+            if grep -q '^DB_CONNECTION=sqlite' .env; then
+              mkdir -p database
+              touch database/database.sqlite
+              chown -R www-data:www-data database
+              chmod 775 database
+              chmod 664 database/database.sqlite
+            fi
+
             composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-progress
+
+            php artisan optimize:clear
             php artisan migrate --force
+            php artisan db:seed --force --class=Database\\Seeders\\DatabaseSeeder || true
             php artisan storage:link --force || true
             php artisan config:cache
             php artisan route:cache
             php artisan view:cache
             php artisan event:cache
 
-            chown -R www-data:www-data storage bootstrap/cache
+            # Re-apply ownership after artisan (often runs as root).
+            chown -R www-data:www-data storage bootstrap/cache database 2>/dev/null || true
             chmod -R ug+rwx storage bootstrap/cache
+            if [ -f database/database.sqlite ]; then
+              chown www-data:www-data database/database.sqlite
+              chmod 664 database/database.sqlite
+            fi
+            chmod 640 .env
+
+            chmod +x deploy/verify-production.sh
+            if ! php artisan about > /dev/null 2>&1; then
+              echo "ERROR: php artisan about failed"
+              tail -n 30 storage/logs/laravel.log 2>/dev/null || true
+              exit 1
+            fi
 
             systemctl reload php${{ env.PHP_VERSION }}-fpm 2>/dev/null || systemctl reload php-fpm

@@ -33,7 +33,9 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        // Prefer an explicit dashboard redirect. Using intended() can bounce
+        // back to /login when SESSION cookies fail to stick behind a reverse proxy.
+        return redirect()->route('dashboard');
     }
 
     /**
