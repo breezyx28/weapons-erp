@@ -1,0 +1,85 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { Donut } from '@unovis/ts'
+import { VisDonut, VisSingleContainer } from '@unovis/vue'
+
+import type { ChartConfig } from '@/Components/ui/chart'
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/Components/ui/card'
+import {
+    ChartContainer,
+    ChartLegendContent,
+    ChartTooltip,
+    ChartTooltipContent,
+    componentToString,
+} from '@/Components/ui/chart'
+
+const props = withDefaults(
+    defineProps<{
+        data?: Array<{ status: string; label: string; count: number }>
+    }>(),
+    {
+        data: () => [],
+    },
+)
+
+type Data = { status: string; label: string; count: number; fill: string }
+
+const chartData = computed((): Data[] =>
+    props.data.map((item, index) => ({
+        ...item,
+        fill: `var(--chart-${(index % 5) + 1})`,
+    })),
+)
+
+const chartConfig = computed(() => {
+    const config: ChartConfig = {}
+
+    chartData.value.forEach((item, index) => {
+        config[item.status] = {
+            label: item.label,
+            color: `var(--chart-${(index % 5) + 1})`,
+        }
+    })
+
+    return config
+})
+</script>
+
+<template>
+    <Card class="flex flex-col">
+        <CardHeader class="items-center pb-0">
+            <CardTitle>الأسلحة حسب الحالة</CardTitle>
+            <CardDescription>توزيع الأسلحة المسجلة حسب الحالة الحالية</CardDescription>
+        </CardHeader>
+        <CardContent class="flex-1 pb-0">
+            <ChartContainer
+                :config="chartConfig"
+                class="mx-auto aspect-square max-h-[250px]"
+            >
+                <VisSingleContainer :data="chartData" :margin="{ top: 30, bottom: 30 }">
+                    <VisDonut
+                        :value="(d: Data) => d.count"
+                        :color="(d: Data) => chartConfig[d.status]?.color"
+                        :arc-width="30"
+                    />
+                    <ChartTooltip
+                        :triggers="{
+                            [Donut.selectors.segment]: componentToString(
+                                chartConfig,
+                                ChartTooltipContent,
+                                { hideLabel: true },
+                            )!,
+                        }"
+                    />
+                </VisSingleContainer>
+                <ChartLegendContent />
+            </ChartContainer>
+        </CardContent>
+    </Card>
+</template>

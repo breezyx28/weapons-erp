@@ -1,0 +1,162 @@
+[
+    {
+        "id": "local-ak47",
+        "label": "كلاشينكوف AK-47 — 7.62×39mm",
+        "make": "كلاشينكوف",
+        "model": "AK-47",
+        "caliber": "7.62×39mm",
+        "weapon_type_name": "بندقية"
+    },
+    {
+        "id": "local-glock17",
+        "label": "جلوك Glock 17 — 9×19mm",
+        "make": "Glock",
+        "model": "Glock 17",
+        "caliber": "9×19mm",
+        "weapon_type_name": "مسدس"
+    },
+    {
+        "id": "local-glock19",
+        "label": "جلوك Glock 19 — 9×19mm",
+        "make": "Glock",
+        "model": "Glock 19",
+        "caliber": "9×19mm",
+        "weapon_type_name": "مسدس"
+    },
+    {
+        "id": "local-m16",
+        "label": "كولت M16 — 5.56×45mm",
+        "make": "Colt",
+        "model": "M16",
+        "caliber": "5.56×45mm",
+        "weapon_type_name": "بندقية"
+    },
+    {
+        "id": "local-ar15",
+        "label": "AR-15 — 5.56×45mm",
+        "make": "AR-15",
+        "model": "Standard",
+        "caliber": "5.56×45mm",
+        "weapon_type_name": "بندقية"
+    },
+    {
+        "id": "local-rem870",
+        "label": "ريmington 870 — 12 gauge",
+        "make": "Remington",
+        "model": "870",
+        "caliber": "12 gauge",
+        "weapon_type_name": "شوزن"
+    },
+    {
+        "id": "local-moss500",
+        "label": "موسberg 500 — 12 gauge",
+        "make": "Mossberg",
+        "model": "500",
+        "caliber": "12 gauge",
+        "weapon_type_name": "شوزن"
+    },
+    {
+        "id": "local-svd",
+        "label": "دراغونوف SVD — 7.62×54mmR",
+        "make": "إيجماش",
+        "model": "SVD",
+        "caliber": "7.62×54mmR",
+        "weapon_type_name": "بندقية"
+    },
+    {
+        "id": "local-makarov",
+        "label": "مakarov PM — 9×18mm",
+        "make": "مakarov",
+        "model": "PM",
+        "caliber": "9×18mm",
+        "weapon_type_name": "مسدس"
+    },
+    {
+        "id": "local-tt33",
+        "label": "توكاريف TT-33 — 7.62×25mm",
+        "make": "توكاريف",
+        "model": "TT-33",
+        "caliber": "7.62×25mm",
+        "weapon_type_name": "مسدس"
+    },
+    {
+        "id": "local-cz75",
+        "label": "ČZ 75 — 9×19mm",
+        "make": "ČZ",
+        "model": "75",
+        "caliber": "9×19mm",
+        "weapon_type_name": "مسدس"
+    },
+    {
+        "id": "local-beretta92",
+        "label": "بيريتا 92 — 9×19mm",
+        "make": "Beretta",
+        "model": "92",
+        "caliber": "9×19mm",
+        "weapon_type_name": "مسدس"
+    },
+    {
+        "id": "local-sig226",
+        "label": "SIG Sauer P226 — 9×19mm",
+        "make": "SIG Sauer",
+        "model": "P226",
+        "caliber": "9×19mm",
+        "weapon_type_name": "مسدس"
+    },
+    {
+        "id": "local-hk416",
+        "label": "HK416 — 5.56×45mm",
+        "make": "Heckler & Koch",
+        "model": "HK416",
+        "caliber": "5.56×45mm",
+        "weapon_type_name": "بندقية"
+    },
+    {
+        "id": "local-sks",
+        "label": "SKS — 7.62×39mm",
+        "make": "SKS",
+        "model": "Standard",
+        "caliber": "7.62×39mm",
+        "weapon_type_name": "بندقية"
+    },
+    {
+        "id": "local-rpg7",
+        "label": "آر بي جي-7 — 40mm",
+        "make": "RPG-7",
+        "model": "Standard",
+        "caliber": "40mm",
+        "weapon_type_name": "بندقية"
+    },
+    {
+        "id": "local-pkm",
+        "label": "PKM — 7.62×54mmR",
+        "make": "Kalashnikov",
+        "model": "PKM",
+        "caliber": "7.62×54mmR",
+        "weapon_type_name": "بندقية"
+    },
+    {
+        "id": "local-walther-ppk",
+        "label": "والther PPK — .380 ACP",
+        "make": "Walther",
+        "model": "PPK",
+        "caliber": ".380 ACP",
+        "weapon_type_name": "مسدس"
+    },
+    {
+        "id": "local-desert-eagle",
+        "label": "ديزert Eagle — .50 AE",
+        "make": "Magnum Research",
+        "model": "Desert Eagle",
+        "caliber": ".50 AE",
+        "weapon_type_name": "مسدس"
+    },
+    {
+        "id": "local-22lr-rifle",
+        "label": "بندقية .22 LR تدريبية — .22 LR",
+        "make": "Generic",
+        "model": ".22 LR Training",
+        "caliber": ".22 LR",
+        "weapon_type_name": "بندقية"
+    }
+]

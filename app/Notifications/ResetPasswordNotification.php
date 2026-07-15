@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Notifications;
+
+use Illuminate\Bus\Queueable;
+use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Notifications\Notification;
+
+class ResetPasswordNotification extends Notification
+{
+    use Queueable;
+
+    public function __construct(
+        #[\SensitiveParameter]
+        public string $token,
+    ) {}
+
+    public function via(object $notifiable): array
+    {
+        return ['mail'];
+    }
+
+    public function toMail(object $notifiable): MailMessage
+    {
+        $url = url(route('password.reset', [
+            'token' => $this->token,
+            'email' => $notifiable->getEmailForPasswordReset(),
+        ], false));
+
+        $expireMinutes = config('auth.passwords.'.config('auth.defaults.passwords').'.expire');
+
+        return (new MailMessage)
+            ->subject(__('notifications.password_reset.subject', ['app' => config('app.name')]))
+            ->view('mail.password-reset', [
+                'url' => $url,
+                'user' => $notifiable,
+                'expireMinutes' => $expireMinutes,
+            ]);
+    }
+}
