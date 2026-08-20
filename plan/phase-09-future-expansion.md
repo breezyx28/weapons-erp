@@ -101,7 +101,7 @@ Scheduler → Notification (mail + database) → SMTP hosting
 
 - Add `purchase_cost` to `weapons`
 - Add `payment_status` to invoices (paid, partial, credit)
-- Add `expenses` table (optional)
+- ~~Add `expenses` table (optional)~~ — **مُنفَّذ** كميزة مستقلة، راجع [phase-expenses.md](./phase-expenses.md)
 
 ### Rough Effort
 

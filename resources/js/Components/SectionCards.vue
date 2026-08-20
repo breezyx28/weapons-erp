@@ -19,6 +19,8 @@ const props = withDefaults(
             sold: number
             invoices_this_month: number
             revenue_this_month?: number
+            expenses_this_month?: number
+            net_this_month?: number
             expiring_certificates?: number
             movements_today?: number
         }
@@ -30,6 +32,8 @@ const props = withDefaults(
             sold: 0,
             invoices_this_month: 0,
             revenue_this_month: 0,
+            expenses_this_month: 0,
+            net_this_month: 0,
             expiring_certificates: 0,
             movements_today: 0,
         }),
@@ -42,6 +46,8 @@ const cards = [
     { key: 'sold', label: 'مباع', footer: 'أسلحة مباعة' },
     { key: 'invoices_this_month', label: 'فواتير الشهر', footer: 'فواتير مؤكدة هذا الشهر' },
     { key: 'revenue_this_month', label: 'إيرادات الشهر', footer: 'إجمالي مبيعات الشهر', format: 'currency' },
+    { key: 'expenses_this_month', label: 'منصرفات الشهر', footer: 'إجمالي المنصرفات هذا الشهر', format: 'currency' },
+    { key: 'net_this_month', label: 'صافي الشهر', footer: 'الإيرادات ناقص المنصرفات', format: 'currency' },
     { key: 'expiring_certificates', label: 'تصاديق تنتهي قريباً', footer: 'خلال 30 يوماً' },
     { key: 'movements_today', label: 'حركات اليوم', footer: 'حركات الأسلحة اليوم' },
 ] as const

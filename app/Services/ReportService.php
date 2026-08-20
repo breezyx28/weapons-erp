@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Expense;
 use App\Models\Invoice;
 use App\Models\Weapon;
 use App\Models\WeaponCertificate;
@@ -26,6 +27,16 @@ class ReportService
             $startOfMonth = now()->startOfMonth();
             $endOfMonth = now()->endOfMonth();
 
+            $revenue = (float) Invoice::query()
+                ->where('invoice_type', 'sale')
+                ->whereIn('status', ['confirmed', 'archived'])
+                ->whereBetween('invoice_date', [$startOfMonth, $endOfMonth])
+                ->sum('total');
+
+            $expenses = (float) Expense::query()
+                ->whereBetween('expense_date', [$startOfMonth, $endOfMonth])
+                ->sum('amount');
+
             return [
                 'total_weapons' => Weapon::count(),
                 'in_stock' => Weapon::where('status', 'in_stock')->count(),
@@ -34,11 +45,9 @@ class ReportService
                     ->whereIn('status', ['confirmed', 'archived'])
                     ->whereBetween('invoice_date', [$startOfMonth, $endOfMonth])
                     ->count(),
-                'revenue_this_month' => (float) Invoice::query()
-                    ->where('invoice_type', 'sale')
-                    ->whereIn('status', ['confirmed', 'archived'])
-                    ->whereBetween('invoice_date', [$startOfMonth, $endOfMonth])
-                    ->sum('total'),
+                'revenue_this_month' => $revenue,
+                'expenses_this_month' => $expenses,
+                'net_this_month' => $revenue - $expenses,
                 'expiring_certificates' => WeaponCertificate::query()->expiringSoon(30)->count(),
                 'movements_today' => WeaponMovement::query()->whereDate('created_at', today())->count(),
             ];
@@ -50,6 +59,8 @@ class ReportService
         return Cache::remember('dashboard.charts', 300, function () {
             return [
                 'salesTrend' => $this->salesTrend(),
+                'expensesTrend' => $this->expensesTrend(),
+                'expensesByCategory' => $this->expensesByCategory(),
                 'weaponsByStatus' => $this->weaponsByStatus(),
                 'invoicesByType' => $this->invoicesByType(),
                 'recentMovements' => $this->recentMovements(),
@@ -124,6 +135,41 @@ class ReportService
                 'count' => (clone $summaryQuery)->count(),
                 'revenue' => number_format((clone $summaryQuery)->sum('total'), 2),
             ],
+        ];
+    }
+
+    public function expenses(Request $request): array
+    {
+        [$sort, $direction] = $this->resolveSort(
+            $request,
+            ['expense_date', 'title', 'category', 'amount'],
+            'expense_date',
+        );
+
+        $query = Expense::query()
+            ->with('creator')
+            ->search($request->string('search')->toString() ?: null)
+            ->categoryFilter($request->string('category')->toString() ?: null)
+            ->when($request->filled('date_from'), fn ($q) => $q->whereDate('expense_date', '>=', $request->date_from))
+            ->when($request->filled('date_to'), fn ($q) => $q->whereDate('expense_date', '<=', $request->date_to))
+            ->orderBy($sort, $direction);
+
+        $summaryQuery = clone $query;
+
+        return [
+            'rows' => $this->paginate($query, $request, fn (Expense $expense) => [
+                'expense_date' => $expense->expense_date->format('Y-m-d'),
+                'title' => $expense->title,
+                'category' => $expense->categoryLabel(),
+                'payment_method' => $expense->paymentMethodLabel() ?? '—',
+                'amount' => number_format((float) $expense->amount, 2),
+                'created_by' => $expense->creator?->name ?? '—',
+            ]),
+            'summary' => [
+                'count' => (clone $summaryQuery)->count(),
+                'total' => number_format((float) (clone $summaryQuery)->sum('amount'), 2),
+            ],
+            'categories' => Expense::CATEGORIES,
         ];
     }
 
@@ -219,6 +265,51 @@ class ReportService
         }
 
         return $result;
+    }
+
+    private function expensesTrend(): array
+    {
+        $start = now()->subDays(89)->startOfDay();
+        $end = now()->endOfDay();
+
+        $totals = Expense::query()
+            ->whereBetween('expense_date', [$start, $end])
+            ->selectRaw('DATE(expense_date) as date, SUM(amount) as total')
+            ->groupBy('date')
+            ->pluck('total', 'date');
+
+        $result = [];
+        for ($date = $start->copy(); $date->lte($end); $date->addDay()) {
+            $key = $date->format('Y-m-d');
+            $result[] = [
+                'date' => $key,
+                'expenses' => (float) ($totals[$key] ?? 0),
+            ];
+        }
+
+        return $result;
+    }
+
+    private function expensesByCategory(): array
+    {
+        $startOfMonth = now()->startOfMonth();
+        $endOfMonth = now()->endOfMonth();
+
+        $totals = Expense::query()
+            ->whereBetween('expense_date', [$startOfMonth, $endOfMonth])
+            ->selectRaw('category, SUM(amount) as total')
+            ->groupBy('category')
+            ->pluck('total', 'category');
+
+        return collect(Expense::CATEGORIES)
+            ->map(fn (string $label, string $category) => [
+                'category' => $category,
+                'label' => $label,
+                'total' => (float) ($totals[$category] ?? 0),
+            ])
+            ->filter(fn (array $item) => $item['total'] > 0)
+            ->values()
+            ->all();
     }
 
     private function weaponsByStatus(): array

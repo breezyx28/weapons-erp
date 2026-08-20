@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3'
-import { IconChartBar, IconFileInvoice, IconCertificate, IconArrowsExchange } from '@tabler/icons-vue'
+import {
+    IconArrowsExchange,
+    IconCertificate,
+    IconChartBar,
+    IconFileInvoice,
+    IconWallet,
+} from '@tabler/icons-vue'
 
 import { Card, CardDescription, CardHeader, CardTitle } from '@/Components/ui/card'
 import AppLayout from '@/Layouts/AppLayout.vue'
@@ -13,7 +19,7 @@ defineProps<{
     }>
 }>()
 
-const icons = [IconChartBar, IconFileInvoice, IconCertificate, IconArrowsExchange]
+const icons = [IconChartBar, IconFileInvoice, IconWallet, IconCertificate, IconArrowsExchange]
 </script>
 
 <template>

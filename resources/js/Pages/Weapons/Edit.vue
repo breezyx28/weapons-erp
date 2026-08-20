@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3'
 
+import MakeAutocomplete from '@/Components/MakeAutocomplete.vue'
 import { Button } from '@/Components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/card'
 import { Field, FieldGroup, FieldLabel } from '@/Components/ui/field'
@@ -90,7 +91,7 @@ const submit = () => {
                             <div class="grid gap-4 sm:grid-cols-2">
                                 <Field>
                                     <FieldLabel for="make">الصانع</FieldLabel>
-                                    <Input id="make" v-model="form.make" />
+                                    <MakeAutocomplete id="make" v-model="form.make" />
                                 </Field>
                                 <Field>
                                     <FieldLabel for="model">الموديل</FieldLabel>

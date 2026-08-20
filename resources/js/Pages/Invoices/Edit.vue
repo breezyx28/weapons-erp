@@ -13,6 +13,7 @@ const props = defineProps<{
         invoice_date: string
         customer_id: number | null
         trader_id: number | null
+        recipient_name?: string | null
         tax: number
         notes: string | null
         pdf_template?: string | null
@@ -26,8 +27,6 @@ const props = defineProps<{
         }>
     }
     types: Record<string, string>
-    customers: Array<{ id: number; name: string }>
-    traders: Array<{ id: number; name: string }>
     pdfTemplates?: Record<string, string>
     paymentMethods?: Record<string, string>
 }>()
@@ -50,6 +49,11 @@ const form = useForm({
     })),
 })
 
+const initialCustomerLabel =
+    props.invoice.invoice_type === 'sale' ? (props.invoice.recipient_name ?? '') : ''
+const initialTraderLabel =
+    props.invoice.invoice_type === 'receiving' ? (props.invoice.recipient_name ?? '') : ''
+
 const submit = () => {
     form.put(route('invoices.update', props.invoice.id))
 }
@@ -71,8 +75,8 @@ const submit = () => {
                     <InvoiceForm
                         :form="form"
                         :types="types"
-                        :customers="customers"
-                        :traders="traders"
+                        :initial-customer-label="initialCustomerLabel"
+                        :initial-trader-label="initialTraderLabel"
                         :pdf-templates="pdfTemplates"
                         :payment-methods="paymentMethods"
                         :cancel-route="route('invoices.show', invoice.id)"

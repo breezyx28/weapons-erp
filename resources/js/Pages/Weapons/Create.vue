@@ -3,8 +3,7 @@ import { Head, Link, useForm } from '@inertiajs/vue3'
 import { ref } from 'vue'
 
 import AddWeaponTypeDialog from '@/Components/AddWeaponTypeDialog.vue'
-import type { WeaponCatalogResult } from '@/Components/WeaponCatalogSearch.vue'
-import WeaponCatalogSearch from '@/Components/WeaponCatalogSearch.vue'
+import MakeAutocomplete from '@/Components/MakeAutocomplete.vue'
 import { Button } from '@/Components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/card'
 import { Field, FieldGroup, FieldLabel } from '@/Components/ui/field'
@@ -41,21 +40,6 @@ const form = useForm({
 
 const { clearDraft } = useFormDraft('weapons.create', form)
 
-function onCatalogSelect(item: WeaponCatalogResult) {
-    form.make = item.make
-    form.model = item.model
-    form.caliber = item.caliber
-
-    if (item.weapon_type_name) {
-        const match = weaponTypes.value.find(
-            (type) => type.name.toLowerCase() === item.weapon_type_name?.toLowerCase(),
-        )
-        if (match) {
-            form.weapon_type_id = String(match.id)
-        }
-    }
-}
-
 function onWeaponTypeCreated(type: { id: number; name: string }) {
     weaponTypes.value = [...weaponTypes.value, type].sort((a, b) => a.name.localeCompare(b.name, 'ar'))
     form.weapon_type_id = String(type.id)
@@ -83,13 +67,6 @@ const submit = () => {
                 <CardContent>
                     <form @submit.prevent="submit">
                         <FieldGroup>
-                            <Field>
-                                <FieldLabel>بحث في دليل الأسلحة</FieldLabel>
-                                <WeaponCatalogSearch @select="onCatalogSelect" />
-                                <p class="text-muted-foreground mt-1 text-xs">
-                                    اختر سلاحاً من القائمة لملء الصانع والموديل والعيار تلقائياً.
-                                </p>
-                            </Field>
                             <Field :data-invalid="!!form.errors.serial_number">
                                 <FieldLabel for="serial_number">رقم السلاح *</FieldLabel>
                                 <Input
@@ -128,7 +105,10 @@ const submit = () => {
                             <div class="grid gap-4 sm:grid-cols-2">
                                 <Field>
                                     <FieldLabel for="make">الصانع</FieldLabel>
-                                    <Input id="make" v-model="form.make" />
+                                    <MakeAutocomplete id="make" v-model="form.make" />
+                                    <p class="text-muted-foreground mt-1 text-xs">
+                                        اقتراحات من الصانعين المسجلين سابقاً — يمكنك كتابة اسم جديد.
+                                    </p>
                                 </Field>
                                 <Field>
                                     <FieldLabel for="model">الموديل</FieldLabel>

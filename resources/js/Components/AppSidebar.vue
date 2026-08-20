@@ -12,6 +12,7 @@ import {
     IconTruck,
     IconUsers,
     IconUsersGroup,
+    IconWallet,
 } from '@tabler/icons-vue'
 
 import NavMain from '@/Components/NavMain.vue'
@@ -59,6 +60,7 @@ const navMain = computed(() => {
         { title: 'التجار', url: route('traders.index'), icon: IconTruck },
         { title: 'العملاء', url: route('customers.index'), icon: IconUsersGroup },
         { title: 'الفواتير', url: route('invoices.index'), icon: IconFileInvoice },
+        { title: 'المنصرفات', url: route('expenses.index'), icon: IconWallet },
         { title: 'التقارير', url: route('reports.index'), icon: IconReport },
     ]
 

@@ -89,8 +89,6 @@ class InvoiceController extends Controller
 
         return Inertia::render('Invoices/Create', [
             'types' => Invoice::TYPES,
-            'customers' => Customer::query()->active()->orderBy('name')->get(['id', 'name']),
-            'traders' => Trader::query()->active()->orderBy('name')->get(['id', 'name']),
         ]);
     }
 
@@ -125,8 +123,6 @@ class InvoiceController extends Controller
         return Inertia::render('Invoices/Edit', [
             'invoice' => $this->formatInvoiceDetail($invoice),
             'types' => Invoice::TYPES,
-            'customers' => Customer::query()->active()->orderBy('name')->get(['id', 'name']),
-            'traders' => Trader::query()->active()->orderBy('name')->get(['id', 'name']),
         ]);
     }
 
@@ -192,12 +188,14 @@ class InvoiceController extends Controller
             ->search($search ?: null)
             ->active()
             ->limit(10)
-            ->get(['id', 'name', 'phone']);
+            ->get(['id', 'name', 'phone', 'national_id']);
 
         return response()->json(
             $customers->map(fn (Customer $c) => [
                 'id' => $c->id,
-                'label' => $c->name.($c->phone ? " — {$c->phone}" : ''),
+                'label' => collect([$c->name, $c->phone, $c->national_id])
+                    ->filter()
+                    ->implode(' — '),
             ]),
         );
     }
@@ -210,12 +208,14 @@ class InvoiceController extends Controller
             ->search($search ?: null)
             ->active()
             ->limit(10)
-            ->get(['id', 'name', 'phone']);
+            ->get(['id', 'name', 'phone', 'national_id']);
 
         return response()->json(
             $traders->map(fn (Trader $t) => [
                 'id' => $t->id,
-                'label' => $t->name.($t->phone ? " — {$t->phone}" : ''),
+                'label' => collect([$t->name, $t->phone, $t->national_id])
+                    ->filter()
+                    ->implode(' — '),
             ]),
         );
     }
@@ -249,6 +249,8 @@ class InvoiceController extends Controller
             'tax' => (float) $invoice->tax,
             'total_raw' => (float) $invoice->total,
             'notes' => $invoice->notes,
+            'pdf_template' => $invoice->pdf_template,
+            'payment_method' => $invoice->payment_method,
             'archived_at' => $invoice->archived_at?->format('Y-m-d H:i'),
             'creator' => $invoice->creator?->name,
             'lines' => $invoice->lines->map(fn ($line) => [

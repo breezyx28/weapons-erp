@@ -17,7 +17,11 @@ import AppLayout from '@/Layouts/AppLayout.vue'
 const ChartAreaInteractive = defineAsyncComponent(
     () => import('@/Components/ChartAreaInteractive.vue'),
 )
+const ChartAreaExpenses = defineAsyncComponent(
+    () => import('@/Components/ChartAreaExpenses.vue'),
+)
 const ChartPieWeapons = defineAsyncComponent(() => import('@/Components/ChartPieWeapons.vue'))
+const ChartPieExpenses = defineAsyncComponent(() => import('@/Components/ChartPieExpenses.vue'))
 const ChartBarInvoices = defineAsyncComponent(() => import('@/Components/ChartBarInvoices.vue'))
 
 defineProps<{
@@ -27,11 +31,15 @@ defineProps<{
         sold: number
         invoices_this_month: number
         revenue_this_month?: number
+        expenses_this_month?: number
+        net_this_month?: number
         expiring_certificates?: number
         movements_today?: number
     }
     chartData?: {
         salesTrend: Array<{ date: string; sales: number }>
+        expensesTrend: Array<{ date: string; expenses: number }>
+        expensesByCategory: Array<{ category: string; label: string; total: number }>
         weaponsByStatus: Array<{ status: string; label: string; count: number }>
         invoicesByType: Array<{ type: string; label: string; count: number }>
         recentMovements: Array<{
@@ -65,8 +73,12 @@ defineProps<{
             <Deferred data="chartData">
                 <template #fallback>
                     <div class="flex flex-col gap-4 px-4 lg:px-6">
-                        <div class="bg-muted h-[320px] animate-pulse rounded-xl" />
                         <div class="grid gap-4 lg:grid-cols-2">
+                            <div class="bg-muted h-[320px] animate-pulse rounded-xl" />
+                            <div class="bg-muted h-[320px] animate-pulse rounded-xl" />
+                        </div>
+                        <div class="grid gap-4 lg:grid-cols-3">
+                            <div class="bg-muted h-[320px] animate-pulse rounded-xl" />
                             <div class="bg-muted h-[320px] animate-pulse rounded-xl" />
                             <div class="bg-muted h-[320px] animate-pulse rounded-xl" />
                         </div>
@@ -75,12 +87,14 @@ defineProps<{
                 </template>
 
                 <div class="flex flex-col gap-4 md:gap-6">
-                    <div class="px-4 lg:px-6">
+                    <div class="grid gap-4 px-4 lg:grid-cols-2 lg:px-6">
                         <ChartAreaInteractive :data="chartData?.salesTrend ?? []" />
+                        <ChartAreaExpenses :data="chartData?.expensesTrend ?? []" />
                     </div>
 
-                    <div class="grid gap-4 px-4 lg:grid-cols-2 lg:px-6">
+                    <div class="grid gap-4 px-4 lg:grid-cols-3 lg:px-6">
                         <ChartPieWeapons :data="chartData?.weaponsByStatus ?? []" />
+                        <ChartPieExpenses :data="chartData?.expensesByCategory ?? []" />
                         <ChartBarInvoices :data="chartData?.invoicesByType ?? []" />
                     </div>
 

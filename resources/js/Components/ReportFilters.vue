@@ -14,9 +14,11 @@ import {
 defineProps<{
     filters: Record<string, string | undefined>
     statuses?: Record<string, string>
+    categories?: Record<string, string>
     weaponTypes?: Array<{ id: number; name: string }>
     customers?: Array<{ id: number; name: string }>
     showStatus?: boolean
+    showCategory?: boolean
     showWeaponType?: boolean
     showCustomer?: boolean
     showDateRange?: boolean
@@ -68,6 +70,20 @@ function reset() {
                 <SelectContent>
                     <SelectItem value="all">الكل</SelectItem>
                     <SelectItem v-for="(label, value) in statuses" :key="value" :value="value">
+                        {{ label }}
+                    </SelectItem>
+                </SelectContent>
+            </Select>
+        </div>
+        <div v-if="showCategory && categories">
+            <label class="text-muted-foreground mb-1 block text-sm">التصنيف</label>
+            <Select v-model="local.category">
+                <SelectTrigger class="w-44">
+                    <SelectValue placeholder="الكل" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="all">الكل</SelectItem>
+                    <SelectItem v-for="(label, value) in categories" :key="value" :value="value">
                         {{ label }}
                     </SelectItem>
                 </SelectContent>

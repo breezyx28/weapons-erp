@@ -2,6 +2,7 @@
 import InvoiceLineItems from '@/Components/InvoiceLineItems.vue'
 import InvoiceTotals from '@/Components/InvoiceTotals.vue'
 import InvoiceTypeSelector from '@/Components/InvoiceTypeSelector.vue'
+import SearchableSelect from '@/Components/SearchableSelect.vue'
 import { Link } from '@inertiajs/vue3'
 import type { InertiaForm } from '@inertiajs/vue3'
 import { computed, ref } from 'vue'
@@ -43,13 +44,15 @@ const props = withDefaults(
     defineProps<{
         form: InertiaForm<InvoiceFormData>
         types: Record<string, string>
-        customers: Array<{ id: number; name: string }>
-        traders: Array<{ id: number; name: string }>
+        initialCustomerLabel?: string
+        initialTraderLabel?: string
         cancelRoute: string
         pdfTemplates?: Record<string, string>
         paymentMethods?: Record<string, string>
     }>(),
     {
+        initialCustomerLabel: '',
+        initialTraderLabel: '',
         pdfTemplates: () => ({
             standard: 'قياسي',
             detailed: 'تفصيلي',
@@ -69,6 +72,9 @@ const emit = defineEmits<{ submit: [] }>()
 const step = ref('type')
 const steps = ['type', 'lines', 'review'] as const
 
+const customerLabel = ref(props.initialCustomerLabel || '')
+const traderLabel = ref(props.initialTraderLabel || '')
+
 const subtotal = computed(() =>
     props.form.lines.reduce((sum, line) => sum + line.unit_price * line.quantity, 0),
 )
@@ -76,12 +82,26 @@ const total = computed(() => subtotal.value + Number(props.form.tax || 0))
 
 const recipientLabel = computed(() => {
     if (props.form.invoice_type === 'sale') {
-        const customer = props.customers.find((c) => String(c.id) === props.form.customer_id)
-        return customer?.name ?? '—'
+        return customerLabel.value || '—'
     }
-    const trader = props.traders.find((t) => String(t.id) === props.form.trader_id)
-    return trader?.name ?? '—'
+    return traderLabel.value || '—'
 })
+
+function onCustomerSelect(item: { id: number | string; label: string }) {
+    customerLabel.value = item.label.split(' — ')[0] ?? item.label
+}
+
+function onTraderSelect(item: { id: number | string; label: string }) {
+    traderLabel.value = item.label.split(' — ')[0] ?? item.label
+}
+
+function onCustomerClear() {
+    customerLabel.value = ''
+}
+
+function onTraderClear() {
+    traderLabel.value = ''
+}
 
 function addLine() {
     props.form.lines.push({
@@ -157,32 +177,28 @@ if (props.form.lines.length === 0) {
                     </Field>
                     <Field v-if="form.invoice_type === 'sale'">
                         <FieldLabel>العميل *</FieldLabel>
-                        <Select v-model="form.customer_id">
-                            <SelectTrigger>
-                                <SelectValue placeholder="اختر العميل" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem v-for="c in customers" :key="c.id" :value="String(c.id)">
-                                    {{ c.name }}
-                                </SelectItem>
-                            </SelectContent>
-                        </Select>
+                        <SearchableSelect
+                            v-model="form.customer_id"
+                            route-name="customers.search"
+                            :initial-label="customerLabel"
+                            placeholder="ابحث بالاسم أو الهاتف أو رقم الهوية..."
+                            @select="onCustomerSelect"
+                            @clear="onCustomerClear"
+                        />
                         <p v-if="form.errors.customer_id" class="text-destructive text-sm">
                             {{ form.errors.customer_id }}
                         </p>
                     </Field>
                     <Field v-if="form.invoice_type === 'receiving'">
                         <FieldLabel>التاجر *</FieldLabel>
-                        <Select v-model="form.trader_id">
-                            <SelectTrigger>
-                                <SelectValue placeholder="اختر التاجر" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem v-for="t in traders" :key="t.id" :value="String(t.id)">
-                                    {{ t.name }}
-                                </SelectItem>
-                            </SelectContent>
-                        </Select>
+                        <SearchableSelect
+                            v-model="form.trader_id"
+                            route-name="traders.search"
+                            :initial-label="traderLabel"
+                            placeholder="ابحث بالاسم أو الهاتف أو رقم الهوية..."
+                            @select="onTraderSelect"
+                            @clear="onTraderClear"
+                        />
                         <p v-if="form.errors.trader_id" class="text-destructive text-sm">
                             {{ form.errors.trader_id }}
                         </p>

@@ -5,6 +5,7 @@ import {
     IconCertificate,
     IconFileInvoice,
     IconPlus,
+    IconWallet,
 } from '@tabler/icons-vue'
 
 import { Card, CardDescription, CardHeader, CardTitle } from '@/Components/ui/card'
@@ -15,6 +16,12 @@ const actions = [
         description: 'إنشاء فاتورة بيع أو استلام',
         href: () => route('invoices.create'),
         icon: IconFileInvoice,
+    },
+    {
+        title: 'منصرف جديد',
+        description: 'تسجيل منصرف للمحل',
+        href: () => route('expenses.create'),
+        icon: IconWallet,
     },
     {
         title: 'إضافة سلاح',
@@ -38,7 +45,7 @@ const actions = [
 </script>
 
 <template>
-    <div class="grid grid-cols-1 gap-4 px-4 sm:grid-cols-2 lg:px-6 xl:grid-cols-4">
+    <div class="grid grid-cols-1 gap-4 px-4 sm:grid-cols-2 lg:px-6 xl:grid-cols-5">
         <Link v-for="action in actions" :key="action.title" :href="action.href()">
             <Card class="hover:border-primary h-full transition-colors">
                 <CardHeader>

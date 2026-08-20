@@ -7,6 +7,7 @@ use App\Http\Requests\UpdateWeaponRequest;
 use App\Models\Weapon;
 use App\Models\WeaponType;
 use App\Services\WeaponMovementService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -60,6 +61,30 @@ class WeaponController extends Controller
             'weaponTypes' => WeaponType::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']),
             'statuses' => Weapon::STATUSES,
         ]);
+    }
+
+    public function searchMakes(Request $request): JsonResponse
+    {
+        $this->authorize('create', Weapon::class);
+
+        $query = $request->string('q')->toString();
+
+        $makes = Weapon::query()
+            ->whereNotNull('make')
+            ->where('make', '!=', '')
+            ->when($query !== '', fn ($q) => $q->where('make', 'like', "%{$query}%"))
+            ->select('make')
+            ->distinct()
+            ->orderBy('make')
+            ->limit(15)
+            ->pluck('make');
+
+        return response()->json(
+            $makes->map(fn (string $make) => [
+                'id' => $make,
+                'label' => $make,
+            ])->values(),
+        );
     }
 
     public function store(StoreWeaponRequest $request): RedirectResponse

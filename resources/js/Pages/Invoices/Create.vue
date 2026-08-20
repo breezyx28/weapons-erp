@@ -9,8 +9,6 @@ import AppLayout from '@/Layouts/AppLayout.vue'
 
 defineProps<{
     types: Record<string, string>
-    customers: Array<{ id: number; name: string }>
-    traders: Array<{ id: number; name: string }>
     pdfTemplates?: Record<string, string>
     paymentMethods?: Record<string, string>
 }>()
@@ -57,8 +55,6 @@ const submit = () => {
                     <InvoiceForm
                         :form="form"
                         :types="types"
-                        :customers="customers"
-                        :traders="traders"
                         :pdf-templates="pdfTemplates"
                         :payment-methods="paymentMethods"
                         :cancel-route="route('invoices.index')"

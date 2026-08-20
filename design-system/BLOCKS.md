@@ -55,4 +55,4 @@ npx shadcn-vue@latest add login-03
 
 ## Domain Blocks (ERP — do not port wholesale)
 
-InvoiceForm, WeaponCatalogSearch, CertificateForm — extract Field/Card structure only.
+InvoiceForm, CertificateForm — extract Field/Card structure only.

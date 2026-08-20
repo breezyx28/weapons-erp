@@ -12,6 +12,15 @@ defineProps<{
 }>()
 
 const emit = defineEmits<{ remove: [index: number] }>()
+
+function onWeaponSelect(line: InvoiceLine, item: { id: number; label: string }) {
+    const serial = item.label.split(' — ')[0]?.trim()
+    line.weapon_serial = serial || item.label
+}
+
+function onWeaponClear(line: InvoiceLine) {
+    line.weapon_serial = undefined
+}
 </script>
 
 <template>
@@ -25,6 +34,8 @@ const emit = defineEmits<{ remove: [index: number] }>()
                 <WeaponSelector
                     v-model="line.weapon_id"
                     :initial-label="line.weapon_serial"
+                    @select="onWeaponSelect(line, $event)"
+                    @clear="onWeaponClear(line)"
                 />
             </div>
             <div class="sm:col-span-3">

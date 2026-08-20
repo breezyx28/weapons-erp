@@ -2,10 +2,12 @@
 
 namespace App\Providers;
 
+use App\Models\Expense;
 use App\Models\Invoice;
 use App\Models\User;
 use App\Models\Weapon;
 use App\Models\WeaponCertificate;
+use App\Observers\ExpenseObserver;
 use App\Observers\InvoiceObserver;
 use App\Observers\UserObserver;
 use App\Observers\WeaponCertificateObserver;
@@ -38,6 +40,7 @@ class AppServiceProvider extends ServiceProvider
         Weapon::observe(WeaponObserver::class);
         WeaponCertificate::observe(WeaponCertificateObserver::class);
         Invoice::observe(InvoiceObserver::class);
+        Expense::observe(ExpenseObserver::class);
         User::observe(UserObserver::class);
     }
 }
